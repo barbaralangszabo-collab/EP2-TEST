@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" class="notranslate" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <title>Unit 6 Mastery Test</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; padding: 20px; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 25px rgba(0,0,0,0.1); border-top: 12px solid #2980b9; }
+        .header-box { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #dee2e6; text-align: center; }
+        .section-block { margin-bottom: 35px; padding: 20px; border: 2px solid #e9ecef; border-radius: 12px; background: #fff; }
+        .section-title { background: #2980b9; color: white; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 1.2em; text-transform: uppercase; }
+        .word-bank { background: #e3f2fd; padding: 15px; border: 2px dashed #2196f3; border-radius: 8px; margin-bottom: 15px; text-align: center; font-weight: bold; font-size: 1.1em; color: #0d47a1; }
+        .q-item { margin-bottom: 15px; padding: 10px; border-bottom: 1px solid #f1f1f1; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .opt-item { background: #f8f9fa; padding: 12px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; display: flex; align-items: center; }
+        input[type="text"] { padding: 10px; border: 2px solid #bdc3c7; border-radius: 5px; width: 100%; box-sizing: border-box; transition: 0.3s; }
+        input[type="text"]:focus { border-color: #2980b9; outline: none; }
+        .ans-input { width: 280px !important; margin-top: 5px; }
+        #submit-btn { width: 100%; padding: 20px; background: #27ae60; color: white; border: none; border-radius: 10px; font-size: 1.5em; font-weight: bold; cursor: pointer; }
+        #result-display { display: none; margin-top: 20px; padding: 40px; text-align: center; border: 8px double #27ae60; border-radius: 20px; background: #f0fff4; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="container">
+    <div class="header-box" id="input-header">
+        <h1>Enter the Portal 2 - Unit 6 Test</h1>
+        <div style="display: flex; gap: 15px; margin-top: 15px; justify-content: center;">
+            <div><label><strong>Név:</strong></label><br><input type="text" id="studentName" style="width:250px;"></div>
+            <div><label><strong>Osztály:</strong></label><br><input type="text" id="studentClass" style="width:100px;"></div>
+        </div>
+    </div>
+
+    <div id="quiz-container">
+        </div>
+
+    <button id="submit-btn" onclick="evaluateTest()">TESZT BEFEJEZÉSE</button>
+
+    <div id="result-display">
+        <h2 style="color:#27ae60;">EREDMÉNY</h2>
+        <h3 id="res-id"></h3>
+        <div id="res-percent" style="font-size: 5em; font-weight: bold; color: #27ae60;"></div>
+        <p id="res-score" style="font-size: 2em;"></p>
+        <p id="res-time" style="color: #7f8c8d;"></p>
+        <div style="color: #c0392b; font-weight: bold; border: 2px solid #c0392b; padding: 10px; margin-top: 20px; display: inline-block;">KÉSZÍTS KÉPERNYŐFOTÓT!</div>
+    </div>
+</div>
+
+<script>
+// FELADAT BLOKKOK DEFINIÁLÁSA
+const sections = [
+    {
+        id: "A",
+        title: "Vocabulary A - Complete with the words in the box",
+        bank: "experiments | guide | capital | island | mechanic | travelled",
+        questions: [
+            { q: "London is the __________ city of the UK.", a: "capital" },
+            { q: "He lives on an __________ and you can only go there by boat.", a: "island" },
+            { q: "Alex lives in New York, but he __________ to London to see his parents.", a: "travelled" },
+            { q: "We did some __________ in science class yesterday.", a: "experiments" },
+            { q: "On holiday, a __________ talked about the famous buildings.", a: "guide" },
+            { q: "We had a problem with our car, but luckily a __________ fixed it.", a: "mechanic" }
+        ],
+        type: "text"
+    },
+    {
+        id: "B",
+        title: "Vocabulary B - Choose the correct word",
+        questions: [
+            { q: "Fred is a __________ at a museum.", o: ["bookmark", "scientist", "mechanic", "guide"], a: "scientist" },
+            { q: "The lights went out and it was very __________.", o: ["dark", "luckily", "loud", "real"], a: "dark" },
+            { q: "The __________ from the tower was amazing.", o: ["view", "earth", "sea", "mountain"], a: "view" },
+            { q: "Sailing on the __________ is exciting.", o: ["sea", "mountain", "view", "earth"], a: "sea" },
+            { q: "What was that noise? It was very __________.", o: ["loud", "real", "dark", "luckily"], a: "loud" },
+            { q: "My aunt has got lots of __________ in her garden.", o: ["plants", "sights", "magnets", "mugs"], a: "plants" },
+            { q: "You can ask the shop assistant about the __________.", o: ["price", "pound", "money", "change"], a: "price" },
+            { q: "I always wear a __________ when I go to the beach.", o: ["cap", "mug", "key ring", "magnet"], a: "cap" }
+        ],
+        type: "mc"
+    },
+    {
+        id: "C",
+        title: "Vocabulary C - Write the years and prices with letters",
+        questions: [
+            { q: "1985", a: "nineteen eighty-five" },
+            { q: "2005", a: "two thousand and five" },
+            { q: "2022", a: "two thousand and twenty-two" },
+            { q: "£12.50", a: "twelve pounds fifty" },
+            { q: "£1.75", a: "one pound seventy-five" }
+        ],
+        type: "text"
+    },
+    {
+        id: "D",
+        title: "Communication D - Choose the correct sentences for the dialogue",
+        questions: [
+            { q: "Shop assistant: Good morning. (1) __________", o: ["How can I help you?", "Certainly.", "How much are they?", "Here you are."], a: "How can I help you?" },
+            { q: "Danny: Where can I find caps? (2) __________", o: ["How much are they?", "It's £1.", "Certainly.", "Here you are."], a: "How much are they?" },
+            { q: "Shop assistant: Have you got any magnets? (3) __________", o: ["Certainly.", "It's £1.", "How much are they?", "How can I help you?"], a: "Certainly." },
+            { q: "Shop assistant: How much is one magnet? (4) __________", o: ["It's £1.", "How much are they?", "Certainly.", "Here you are."], a: "It's £1." },
+            { q: "Danny: That's £14. (5) __________", o: ["Here you are.", "Certainly.", "It's £1.", "How can I help you?"], a: "Here you are." }
+        ],
+        type: "mc"
+    },
+    {
+        id: "E",
+        title: "Grammar E - Use PAST SIMPLE. (Use 'did not' for negatives!)",
+        questions: [
+            { q: "A: __________ (you / enjoy) your holiday?", a: "did you enjoy" },
+            { q: "B: Of course! I __________ (have) a great time.", a: "had" },
+            { q: "I __________ (not stay) at a hotel.", a: "did not stay" },
+            { q: "I __________ (go) camping.", a: "went" },
+            { q: "The ship only __________ (carry) people.", a: "carried" },
+            { q: "It __________ (not carry) cars.", a: "did not carry" }
+        ],
+        type: "text"
+    },
+    {
+        id: "F",
+        title: "Grammar F - Choose the correct option",
+        questions: [
+            { q: "When did the shop __________?", o: ["open", "opened", "opens", "opening"], a: "open" },
+            { q: "She __________ Tower Bridge.", o: ["didn't see", "doesn't saw", "not saw", "don't see"], a: "didn't see" },
+            { q: "Where did they __________ last week?", o: ["go", "went", "goes", "going"], a: "go" },
+            { q: "A: Did you visit the museum? B: No, we __________.", o: ["didn't", "don't", "weren't", "not"], a: "didn't" },
+            { q: "We __________ tickets for the match.", o: ["didn't buy", "not bought", "don't buy", "didn't bought"], a: "didn't buy" },
+            { q: "Last night we __________ well.", o: ["slept", "sleeped", "sleep", "sleeping"], a: "slept" }
+        ],
+        type: "mc"
+    }
+];
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function render() {
+    const container = document.getElementById('quiz-container');
+    let displaySections = [...sections];
+    shuffle(displaySections); // CSAK A BLOKKOKAT KEVERI
+
+    displaySections.forEach((sec, sIdx) => {
+        const block = document.createElement('div');
+        block.className = 'section-block';
+        
+        let html = `<div class="section-title">${sec.title}</div>`;
+        if(sec.bank) html += `<div class="word-bank">SZÓBANK: ${sec.bank}</div>`;
+
+        sec.questions.forEach((quest, qIdx) => {
+            html += `<div class="q-item"><strong>${qIdx+1}. ${quest.q}</strong><br>`;
+            if(sec.type === 'mc') {
+                html += `<div class="options">`;
+                let opts = [...quest.o]; shuffle(opts);
+                opts.forEach(o => {
+                    html += `<label class="opt-item"><input type="radio" name="sec${sec.id}_q${qIdx}" value="${o}"> ${o}</label>`;
+                });
+                html += `</div>`;
+            } else {
+                html += `<input type="text" id="sec${sec.id}_q${qIdx}" class="ans-input" placeholder="Válasz...">`;
+            }
+            html += `</div>`;
+        });
+        block.innerHTML = html;
+        container.appendChild(block);
+    });
+}
+
+function evaluateTest() {
+    const name = document.getElementById('studentName').value.trim();
+    const sClass = document.getElementById('studentClass').value.trim();
+    if(!name || !sClass) { alert("Név és osztály kötelező!"); return; }
+
+    let score = 0;
+    let total = 0;
+
+    sections.forEach(sec => {
+        sec.questions.forEach((quest, qIdx) => {
+            total++;
+            if(sec.type === 'mc') {
+                const sel = document.querySelector(`input[name="sec${sec.id}_q${qIdx}"]:checked`);
+                if(sel && sel.value === quest.a) score++;
+            } else {
+                const val = document.getElementById(`sec${sec.id}_q${qIdx}`).value.trim().toLowerCase();
+                // Elfogadjuk a rövidített tagadást is a biztonság kedvéért, de az utasítás a teljes alakot kéri
+                let target = quest.a.toLowerCase();
+                if(val === target || val === target.replace("did not", "didn't")) score++;
+            }
+        });
+    });
+
+    const percent = Math.round((score / total) * 100);
+    document.getElementById('input-header').style.display = "none";
+    document.getElementById('quiz-container').style.display = "none";
+    document.getElementById('submit-btn').style.display = "none";
+    
+    document.getElementById('result-display').style.display = "block";
+    document.getElementById('res-id').innerText = name + " (" + sClass + ")";
+    document.getElementById('res-percent').innerText = percent + "%";
+    document.getElementById('res-score').innerText = score + " / " + total + " pont";
+    document.getElementById('res-time').innerText = "Kitöltve: " + new Date().toLocaleString('hu-HU');
+    window.scrollTo(0,0);
+}
+
+render();
+</script>
+</body>
+</html>
